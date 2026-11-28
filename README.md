@@ -7,7 +7,7 @@ You describe a product and approve the decisions. Claude Code agents plan it wit
 issue by issue in Orca workspaces. Everything they decide or produce lives in git, so the same
 setup works for every project and can be handed to a team.
 
-> Status: **v0.1, being built in stages.** Only the skeleton and `setup-machine.sh` exist so far.
+> Status: **v0.1, being built in stages.** Skeleton, `setup-machine.sh`, the template content and the skills exist so far.
 > See [Build status](#build-status).
 
 ## Quick start
@@ -44,6 +44,9 @@ product.md → constitution ✋ → specify + clarify → plan + ADRs ✋ → ta
 ```
 orca-kit/
 ├── setup-machine.sh     once per Mac: checks and installs the tools
+├── vendor-skills.sh     copies the reused skills in skills.txt into the template
+├── skills.txt           which reused skills go where (one skill per job)
+├── skills.lock          exact source commit of each vendored skill
 ├── new-project.sh       per project: the main entry point            (stage 5)
 ├── template/            copied into every new planning repo           (stages 2–4)
 │   └── code-repo/       copied into each code repo by bootstrap-repo
@@ -52,6 +55,21 @@ orca-kit/
 ├── VERSION              stamped into every project as .kit-version
 └── CHANGELOG.md
 ```
+
+## Skills
+
+| Skill | Where | Source |
+|---|---|---|
+| `write-adr`, `tasks-to-issues`, `bootstrap-repo` | planning repo | this kit |
+| `implement-issue` | code repos | this kit |
+| `research`, `handoff` | planning repo | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| `orca-cli`, `orchestration` | planning repo | [stablyai/orca](https://github.com/stablyai/orca) |
+| `tdd`, `diagnosing-bugs`, `pr`, `code-review`, `handoff`, `git-guardrails-claude-code`, `setup-matt-pocock-skills` | code repos | mattpocock/skills |
+| `orca-per-workspace-env` | code repos | stablyai/orca |
+| Spec Kit commands | planning repo | installed per project by `specify init` |
+
+Reused skills are copied in, not linked, at the commit recorded in `skills.lock`. To update them,
+run `./vendor-skills.sh` and review the diff before committing.
 
 ## Requirements
 
@@ -76,8 +94,8 @@ new version.
 | Stage | Contents | Status |
 |---|---|---|
 | 1 | Skeleton, README, `setup-machine.sh` | done |
-| 2 | Template content: `CLAUDE.md` files, constitution skeleton, ADR template, issue and PR templates, labels, CI contract, docs site | next |
-| 3 | Skills: `bootstrap-repo`, `implement-issue`, `write-adr`, `tasks-to-issues`, plus reused skills | |
-| 4 | Bot specs: digest, dev, auto-pickup, CI triage | |
+| 2 | Template content: `CLAUDE.md` files, constitution skeleton, ADR template, issue and PR templates, labels, CI contract, docs site | done |
+| 3 | Skills: `bootstrap-repo`, `implement-issue`, `write-adr`, `tasks-to-issues`, plus reused skills | done |
+| 4 | Bot specs: digest, dev, auto-pickup, CI triage | next |
 | 5 | `new-project.sh` and the human checklist | |
 | 6 | Practice run on a dummy project, fixes, tag v1.0 | |

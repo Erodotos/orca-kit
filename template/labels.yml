@@ -1,0 +1,32 @@
+# Applied to every repo of a project by new-project.sh and bootstrap-repo.
+# name | color (hex, no #) | description
+- name: ready-for-agent
+  color: "ff4a1c"
+  description: "Approved by the owner; an agent may pick this up"
+- name: in-progress
+  color: "fbca04"
+  description: "An agent or person is working on it"
+- name: needs-human
+  color: "d93f0b"
+  description: "Waiting for a decision or answer from the owner"
+- name: blocked
+  color: "5c5c5c"
+  description: "Waiting on another issue (see 'blocked by #n')"
+- name: in-review
+  color: "0e8a16"
+  description: "PR open, waiting for review"
+- name: slice:1
+  color: "c5def5"
+  description: "Part of slice 1"
+- name: kind:task
+  color: "bfd4f2"
+  description: "Planned work from a spec"
+- name: kind:bug
+  color: "e99695"
+  description: "Something is broken"
+- name: flaky
+  color: "ededed"
+  description: "CI failure judged flaky by triage"
+- name: wontfix
+  color: "ffffff"
+  description: "Will not be done"

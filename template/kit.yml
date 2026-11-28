@@ -1,0 +1,21 @@
+# Project settings read by the skills, bots and docs site.
+# new-project.sh fills the {{...}} values; bootstrap-repo adds code repos under `repos`.
+
+product: {{PRODUCT}}
+owner: {{OWNER}}               # GitHub user or organization
+planning_repo: {{OWNER}}/{{PRODUCT}}-planning
+kit_version: {{KIT_VERSION}}
+profile: generic               # set in the plan step (ADR)
+
+repos:                         # code repos, one per line as owner/name
+  # - {{OWNER}}/{{PRODUCT}}-api
+
+agents:
+  parallel_cap: 3              # most dev workers running at once
+  review_limit: 3              # auto-pickup pauses while this many PRs await review
+
+bots:
+  digest: off                  # turn on after the first issue is merged
+  dev: off                     # turn on after the first issues pass by hand
+  pickup: off                  # turn on after a few mention-triggered issues go well
+  ci_triage: off               # optional

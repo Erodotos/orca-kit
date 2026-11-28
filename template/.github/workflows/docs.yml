@@ -1,0 +1,66 @@
+# Publishes the project site to GitHub Pages on every merge to main, and daily for fresh status.
+name: docs
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install mkdocs-material
+      - name: Collect pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p docs/specs
+          if [ -d specs ]; then cp -r specs/. docs/specs/; fi
+          {
+            printf '# Specs\n\n'
+            found=0
+            for f in docs/specs/*/spec.md; do
+              [ -e "$f" ] || continue
+              found=1
+              d=$(basename "$(dirname "$f")")
+              printf -- '- **%s**: [spec](%s/spec.md)' "$d" "$d"
+              [ -e "docs/specs/$d/plan.md" ] && printf ', [plan](%s/plan.md)' "$d"
+              [ -e "docs/specs/$d/tasks.md" ] && printf ', [tasks](%s/tasks.md)' "$d"
+              printf '\n'
+            done
+            [ "$found" = 1 ] || printf 'No specs yet.\n'
+          } > docs/specs/index.md
+          cp ONBOARDING.md docs/how-we-work.md
+          bash scripts/build-status.sh
+      - run: mkdocs build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

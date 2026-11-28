@@ -1,0 +1,34 @@
+site_name: {{PRODUCT}}
+repo_url: https://github.com/{{OWNER}}/{{PRODUCT}}-planning
+docs_dir: docs
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - search.highlight
+  palette:
+    - scheme: default
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - scheme: slate
+      toggle: { icon: material/weather-sunny, name: Light mode }
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Product: product.md
+  - Roadmap: roadmap.md
+  - Status: status.md
+  - Architecture: architecture.md
+  - API contract: api-contract.md
+  - Decisions: decisions/README.md
+  - Specs: specs/index.md
+  - How we work: how-we-work.md
+exclude_docs: |
+  constitution-seed.md
+  decisions/0000-template.md

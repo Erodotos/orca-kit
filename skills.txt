@@ -1,0 +1,24 @@
+# Reused skills vendored into the template by vendor-skills.sh.
+# One skill per job (see docs/decisions and the plan). Each line:
+#   destination   source-repo         skill-name
+# destination: planning = template/.claude/skills, code = template/code-repo/.claude/skills
+
+planning  mattpocock/skills   research
+planning  mattpocock/skills   handoff
+planning  stablyai/orca       orca-cli
+planning  stablyai/orca       orchestration
+
+code      mattpocock/skills   tdd
+code      mattpocock/skills   diagnosing-bugs
+code      mattpocock/skills   pr
+code      mattpocock/skills   code-review
+code      mattpocock/skills   handoff
+code      mattpocock/skills   git-guardrails-claude-code
+code      mattpocock/skills   setup-matt-pocock-skills
+code      stablyai/orca       orca-per-workspace-env
+
+# Later or per profile (uncomment when needed)
+# planning  mattpocock/skills   retro
+# code      anthropics/skills   webapp-testing          # web-app profile
+# code      stablyai/orca       orca-emulator           # mobile-app profile
+# code      stablyai/orca       orca-emulator-android   # mobile-app profile
