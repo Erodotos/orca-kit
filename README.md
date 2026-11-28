@@ -1,0 +1,83 @@
+# orca-kit
+
+A reusable setup for building any kind of software with [Orca](https://orca.dev) and Claude Code.
+
+You describe a product and approve the decisions. Claude Code agents plan it with
+[Spec Kit](https://github.com/github/spec-kit), turn the plan into GitHub issues, and build it
+issue by issue in Orca workspaces. Everything they decide or produce lives in git, so the same
+setup works for every project and can be handed to a team.
+
+> Status: **v0.1, being built in stages.** Only the skeleton and `setup-machine.sh` exist so far.
+> See [Build status](#build-status).
+
+## Quick start
+
+```bash
+# 1. Once per Mac: check (and optionally install) the tools the kit needs
+./setup-machine.sh            # check only, changes nothing
+./setup-machine.sh --install  # install what is missing, asking before each step
+
+# 2. Per project: create the planning repo and walk through the setup   (stage 5)
+./new-project.sh
+```
+
+## How it works
+
+| Kind of step | Examples | Handled by |
+|---|---|---|
+| The same every time | create the repo, copy the template, labels, branch protection, push protection, GitHub Pages, `specify init`, `orca repo add` | `new-project.sh` |
+| Needs judgment | constitution, specs, plan, profile, scaffolding code repos | skills the planner agent runs |
+| Only you can do it | sign in to Orca, create the bots, approve GitHub access, keep the Mac awake | a checklist `new-project.sh` walks you through |
+
+The flow for every feature:
+
+```
+product.md → constitution ✋ → specify + clarify → plan + ADRs ✋ → tasks → issue list ✋
+  → issues (ready-for-agent) → workspace per issue → implement + tests → PR, CI, review → merge ✋
+  → next slice
+```
+
+✋ marks where you approve. Full design: see the plan site linked from `docs/`.
+
+## Layout
+
+```
+orca-kit/
+├── setup-machine.sh     once per Mac: checks and installs the tools
+├── new-project.sh       per project: the main entry point            (stage 5)
+├── template/            copied into every new planning repo           (stages 2–4)
+│   └── code-repo/       copied into each code repo by bootstrap-repo
+├── profiles/generic/    v1 ships one profile; more after real projects
+├── docs/                the kit's own decisions and lessons
+├── VERSION              stamped into every project as .kit-version
+└── CHANGELOG.md
+```
+
+## Requirements
+
+- macOS with Homebrew
+- [Orca](https://orca.dev/download), signed in (needed for the GitHub bot integration)
+- Claude Code, signed in (Pro or higher)
+- GitHub CLI (`gh`), signed in
+- `uv` and Spec Kit's `specify` CLI
+- Node.js (for `npx skills add`)
+
+`setup-machine.sh` checks all of these.
+
+## Versioning
+
+`VERSION` follows semantic versioning. Every project created by the kit records the version it
+was made from in `.kit-version`, so a future `upgrade` command can tell what changed.
+Generic lessons from projects go into `docs/lessons.md` and, once proven, into the template as a
+new version.
+
+## Build status
+
+| Stage | Contents | Status |
+|---|---|---|
+| 1 | Skeleton, README, `setup-machine.sh` | done |
+| 2 | Template content: `CLAUDE.md` files, constitution skeleton, ADR template, issue and PR templates, labels, CI contract, docs site | next |
+| 3 | Skills: `bootstrap-repo`, `implement-issue`, `write-adr`, `tasks-to-issues`, plus reused skills | |
+| 4 | Bot specs: digest, dev, auto-pickup, CI triage | |
+| 5 | `new-project.sh` and the human checklist | |
+| 6 | Practice run on a dummy project, fixes, tag v1.0 | |
