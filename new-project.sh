@@ -37,6 +37,7 @@ step() { printf "\n${B}%s${N}\n" "$1"; }
 ok()   { printf "  ${G}✓${N} %s\n" "$1"; }
 note() { printf "  ${Y}!${N} %s\n" "$1"; }
 die()  { printf "  ${R}✗${N} %s\n" "$1"; exit 1; }
+did()  { [ "$DRY" -eq 1 ] || ok "$1"; }   # success line for an action; silent in dry run (the [dry run] line says it)
 run()  { # run "description" cmd args...  (prints and skips in dry run)
   local desc="$1"; shift
   if [ "$DRY" -eq 1 ]; then printf "  ${D}[dry run] %s: %s${N}\n" "$desc" "$*"; return 0; fi
@@ -74,7 +75,7 @@ if [ "$LOCAL" -eq 0 ]; then
 else
   GH_USER="$(git config --global user.name 2>/dev/null | tr ' ' '-' | tr 'A-Z' 'a-z')"; GH_USER="${GH_USER:-owner}"
 fi
-if have specify; then ok "specify (Spec Kit)"; HAVE_SPECIFY=1; else note "specify not found: Spec Kit setup will be skipped (install it, then run 'specify init --here --ai claude' in the repo)"; HAVE_SPECIFY=0; fi
+if have specify; then ok "specify (Spec Kit)"; HAVE_SPECIFY=1; else note "specify not found: Spec Kit setup will be skipped (install it, then run 'specify init --here --integration claude' in the repo)"; HAVE_SPECIFY=0; fi
 if have orca; then ok "orca CLI"; HAVE_ORCA=1; else note "orca CLI not found: add the repo in the Orca app by hand"; HAVE_ORCA=0; fi
 "$KIT/check-kit.sh" >/dev/null 2>&1 && ok "kit self-check passed" || die "kit self-check failed. Run ./check-kit.sh to see why"
 
@@ -120,14 +121,14 @@ run "create folder" mkdir -p "$REPO_DIR"
 run "git init" git -C "$REPO_DIR" init -q -b main
 # Spec Kit first, so the kit's own files win if both write the same path.
 if [ "$HAVE_SPECIFY" -eq 1 ]; then
-  if run "Spec Kit" bash -c "cd '$REPO_DIR' && specify init --here --ai claude --script sh --no-git --force"; then
-    ok "Spec Kit initialized"
+  if run "Spec Kit" bash -c "cd '$REPO_DIR' && specify init --here --integration claude --script sh --force --non-interactive"; then
+    did "Spec Kit initialized"
   else
-    note "specify init failed; run it later in the repo: specify init --here --ai claude"
+    note "specify init failed; run it later in the repo: specify init --here --integration claude"
   fi
 fi
 run "copy template" rsync -a --exclude '/README.md' "$KIT/template/" "$REPO_DIR/"
-ok "template copied"
+did "template copied"
 
 subst() {
   export P="$NAME" O="$OWNER" U="$GH_USER" V="$KIT_VERSION"
@@ -135,25 +136,25 @@ subst() {
     | xargs -0 perl -pi -e 's/\{\{PRODUCT\}\}/$ENV{P}/g; s/\{\{OWNER\}\}/$ENV{O}/g; s/\{\{OWNER_USER\}\}/$ENV{U}/g; s/\{\{KIT_VERSION\}\}/$ENV{V}/g'
 }
 run "fill placeholders" subst
-ok "placeholders filled (product, owner, version)"
+did "placeholders filled (product, owner, version)"
 
 run "add product description" cp "$PRODUCT_MD" "$REPO_DIR/docs/product.md"
-ok "docs/product.md from your description"
+did "docs/product.md from your description"
 if [ "$DRY" -eq 0 ]; then echo "$KIT_VERSION" > "$REPO_DIR/.kit-version"; fi
-ok ".kit-version = $KIT_VERSION"
+did ".kit-version = $KIT_VERSION"
 
 run "first commit" bash -c "cd '$REPO_DIR' && git add -A && git commit -q -m 'chore: start $NAME from orca-kit $KIT_VERSION'"
-ok "first commit"
+did "first commit"
 
 # ---------------------------------------------------------------- 4. GitHub
 if [ "$LOCAL" -eq 0 ]; then
   step "4. GitHub"
   run "create repo" gh repo create "$REPO" --public --description "Planning repo for $NAME: product, specs, decisions" --source "$REPO_DIR" --push
-  ok "created https://github.com/$REPO and pushed"
+  did "created https://github.com/$REPO and pushed"
   run "repo settings" bash "$REPO_DIR/scripts/repo-settings.sh" "$REPO" "$REPO_DIR/labels.yml" --planning
   if run "enable Pages" gh api -X POST "repos/$REPO/pages" -f build_type=workflow --silent; then
-    ok "GitHub Pages on (site builds on every push to main)"
-    run "first site build" gh workflow run docs.yml -R "$REPO" >/dev/null 2>&1 && ok "first site build started" || true
+    did "GitHub Pages on (site builds on every push to main)"
+    run "first site build" bash -c "gh workflow run docs.yml -R '$REPO' >/dev/null 2>&1" && did "first site build started" || true
   else
     note "could not enable Pages; turn it on in Settings → Pages → Source: GitHub Actions"
   fi
@@ -164,7 +165,7 @@ fi
 # ---------------------------------------------------------------- 5. Orca
 step "5. Orca"
 if [ "$LOCAL" -eq 0 ] && [ "$HAVE_ORCA" -eq 1 ]; then
-  if run "add to Orca" orca repo add --path "$REPO_DIR" --json >/dev/null; then ok "added to Orca"; else note "could not add; in Orca use Add project → $REPO_DIR"; fi
+  if run "add to Orca" bash -c "orca repo add --path '$REPO_DIR' --json >/dev/null"; then did "added to Orca"; else note "could not add; in Orca use Add project → $REPO_DIR"; fi
 else
   note "in Orca, add the project: $REPO_DIR"
 fi
@@ -195,7 +196,7 @@ step "7. Start planning"
 cat <<EOF
   Open a Claude Code session in $NAME-planning (in Orca) and send:
 
-  ${B}Read CLAUDE.md, kit.yml and docs/product.md. Then run /speckit.constitution, using
+  ${B}Read CLAUDE.md, kit.yml and docs/product.md. Then run /speckit-constitution, using
   docs/constitution-seed.md as the starting rules, and show me the result for approval.
   Stop after that.${N}
 

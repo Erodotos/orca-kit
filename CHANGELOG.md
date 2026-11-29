@@ -18,3 +18,7 @@
   the planning repo (Spec Kit, template, placeholders, `.kit-version`), creates the public GitHub
   repo with labels, secret scanning, protection and Pages, adds it to Orca, walks through the
   owner's steps and prints the first planner prompt. `--dry-run`, `--local-only`, `--yes`.
+- Fix: Spec Kit 1.4+ support. `specify init` uses `--integration claude --non-interactive` (`--ai`
+  and `--no-git` were removed), and the template calls Spec Kit commands by their skill names
+  (`/speckit-constitution`, not `/speckit.constitution`). Dry runs no longer print success lines
+  for skipped actions, and now show the Pages build and Orca steps.

@@ -9,7 +9,7 @@ Copied into every new planning repo by `new-project.sh`. This README is not copi
 | `ONBOARDING.md` | how the project works, for people and agents |
 | `kit.yml` | product, owner, code repos, parallel cap, review limit, bot switches |
 | `docs/product.md` | replaced by your product description |
-| `docs/constitution-seed.md` | input for `/speckit.constitution` (Definition of Done, secrets rule, …) |
+| `docs/constitution-seed.md` | input for `/speckit-constitution` (Definition of Done, secrets rule, …) |
 | `docs/roadmap.md`, `architecture.md`, `api-contract.md` | filled in the plan step |
 | `docs/decisions/` | ADR index and template |
 | `docs/decision-log.md`, `docs/lessons.md` | small decisions, lessons |
