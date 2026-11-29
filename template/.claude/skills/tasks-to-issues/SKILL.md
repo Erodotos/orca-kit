@@ -1,6 +1,6 @@
 ---
 name: tasks-to-issues
-description: Turn a feature's Spec Kit tasks.md into GitHub issues in the right code repos, with dependencies and labels, after the owner approves the list. Use after /speckit.tasks and /speckit.analyze, when the owner asks to "create the issues", or to sync new tasks of a feature to GitHub. Replaces Spec Kit's taskstoissues, which can only file issues in its own repo.
+description: Turn a feature's Spec Kit tasks.md into GitHub issues in the right code repos, with dependencies and labels, after the owner approves the list. Use after /speckit-tasks and /speckit-analyze, when the owner asks to "create the issues", or to sync new tasks of a feature to GitHub. Replaces Spec Kit's taskstoissues, which can only file issues in its own repo.
 ---
 
 # Tasks to issues

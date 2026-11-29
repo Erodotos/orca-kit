@@ -1,6 +1,6 @@
 # Constitution seed
 
-Input for `/speckit.constitution`. Keep the final constitution to about ten rules, each one
+Input for `/speckit-constitution`. Keep the final constitution to about ten rules, each one
 something a reviewer can check. Add the project's stack rules in the plan step.
 
 ## Generic rules (every project)
