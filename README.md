@@ -7,7 +7,7 @@ You describe a product and approve the decisions. Claude Code agents plan it wit
 issue by issue in Orca workspaces. Everything they decide or produce lives in git, so the same
 setup works for every project and can be handed to a team.
 
-> Status: **v0.1, being built in stages.** Skeleton, `setup-machine.sh`, the template content and the skills exist so far.
+> Status: **v0.1, ready for a practice run.** Stages 1–5 are built; stage 6 is the practice run.
 > See [Build status](#build-status).
 
 ## Quick start
@@ -17,8 +17,12 @@ setup works for every project and can be handed to a team.
 ./setup-machine.sh            # check only, changes nothing
 ./setup-machine.sh --install  # install what is missing, asking before each step
 
-# 2. Per project: create the planning repo and walk through the setup   (stage 5)
-./new-project.sh
+# 2. Per project: create the planning repo and walk through the setup
+./new-project.sh --dry-run    # see every step first, changes nothing
+./new-project.sh              # asks for name, owner and your product description
+
+# Any time: check the kit itself is complete and well-formed (changes nothing)
+./check-kit.sh
 ```
 
 ## How it works
@@ -44,11 +48,12 @@ product.md → constitution ✋ → specify + clarify → plan + ADRs ✋ → ta
 ```
 orca-kit/
 ├── setup-machine.sh     once per Mac: checks and installs the tools
+├── check-kit.sh         verifies the kit: files, scripts, Makefile, YAML, skills
 ├── vendor-skills.sh     copies the reused skills in skills.txt into the template
 ├── skills.txt           which reused skills go where (one skill per job)
 ├── skills.lock          exact source commit of each vendored skill
-├── new-project.sh       per project: the main entry point            (stage 5)
-├── template/            copied into every new planning repo           (stages 2–4)
+├── new-project.sh       per project: the main entry point
+├── template/            copied into every new planning repo
 │   └── code-repo/       copied into each code repo by bootstrap-repo
 ├── profiles/generic/    v1 ships one profile; more after real projects
 ├── docs/                the kit's own decisions and lessons
@@ -96,6 +101,6 @@ new version.
 | 1 | Skeleton, README, `setup-machine.sh` | done |
 | 2 | Template content: `CLAUDE.md` files, constitution skeleton, ADR template, issue and PR templates, labels, CI contract, docs site | done |
 | 3 | Skills: `bootstrap-repo`, `implement-issue`, `write-adr`, `tasks-to-issues`, plus reused skills | done |
-| 4 | Bot specs: digest, dev, auto-pickup, CI triage | next |
-| 5 | `new-project.sh` and the human checklist | |
-| 6 | Practice run on a dummy project, fixes, tag v1.0 | |
+| 4 | Bot specs: digest, dev, auto-pickup, CI triage | done |
+| 5 | `new-project.sh` and the human checklist | done |
+| 6 | Practice run on a dummy project, fixes, tag v1.0 | next |

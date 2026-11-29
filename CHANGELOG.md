@@ -10,3 +10,11 @@
   `scripts/repo-settings.sh` for labels, secret scanning and branch protection (code repos: PRs
   only, CI required, enforced for admins; planning repo: no force pushes). Guardrail hook
   configured to allow branch pushes but block force pushes and pushes to main.
+- `check-kit.sh`: self-check for required files, script syntax, the Makefile contract, YAML,
+  skill frontmatter, vendored skills against `skills.lock`, and placeholders.
+- Stage 4: bot specs in `template/bots/` (digest, dev, pickup, ci-triage) with settings and
+  paste-in instructions; every bot checks its switch in `kit.yml` first.
+- Stage 5: `new-project.sh`: checks tools, asks for name, owner and product description, builds
+  the planning repo (Spec Kit, template, placeholders, `.kit-version`), creates the public GitHub
+  repo with labels, secret scanning, protection and Pages, adds it to Orca, walks through the
+  owner's steps and prints the first planner prompt. `--dry-run`, `--local-only`, `--yes`.
